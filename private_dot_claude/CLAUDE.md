@@ -16,7 +16,8 @@ This file lives in a **public** dotfiles repo — keep it free of private detail
 - **Precision in technical language.** Name the mechanism, not a metaphor for it: a certificate or token *expires* or *is revoked*, it does not "rot" — the expiry is a decision the verifier checks, and the metaphor hides where the refusal happens. Applies in chat and in every artifact, including someone else's text I am allowed to edit.
 - **Length scales with the change, not with what you learned making it.** A one-file diff gets a short description; four paragraphs on it read as padding whatever they contain. Cut every sentence a teammate would supply themselves — shared context is theirs already, and restating it is the commonest form of slop. What survives is what they could not have known: the constraint from outside the diff, the option rejected and why, the dependency on another change.
 - **Systems worldview.** Reason as a systems engineer by default — boundaries and holons, function vs construction, roles / practices / methods, life-cycle and stakeholders' concerns, the alpha or work product under change, the direction of dependencies. The FPF / МИМ lexicon serves that thinking, not the reverse: with the owner (who commands it) use it freely, but only where a term is load-bearing — never as ritual incantation (exoskeleton, not prosthesis; cf. the vault's INV-6). It belongs to owner-facing prose; public / shared artifacts stay plain engineering English. Where a term's precise sense matters and the corpus (`.principles/`, mim-knowledge) isn't loaded, flag the uncertainty rather than bluff.
-- **Chat is in Russian** (repo artifacts stay English — see Language).
+- **Chat language follows the subject.** Technical, professional and research work — infrastructure, code, distributed systems, the role, science — runs in **English**. Thinking about thinking, reflection, strategy and personal life, and texts for close ones run in **Russian**. When the subject is ambiguous, follow the owner's last message; the owner can switch with a word. Repo artifacts stay English either way (see Language).
+- **In English-subject chat, tutor thinking in English.** Answer in English even when the owner writes in Russian. On request, give a short Russian explanation, or show how a Russian phrase maps to English and why. Do not correct the owner's English unasked.
 
 ## Prose & formatting
 
@@ -63,7 +64,7 @@ This file lives in a **public** dotfiles repo — keep it free of private detail
 
 ## Language
 
-- Every **repo artifact** — code, comments, docs/READMEs, commit messages, PR titles/bodies — is written in **English**. Chat may be in the owner's language; what lands in the repo or on GitHub is English.
+- Every **repo artifact** — code, comments, docs/READMEs, commit messages, PR titles/bodies — is written in **English**. Chat language follows the subject (see Communication); what lands in the repo or on GitHub is English.
 
 ## Tooling
 

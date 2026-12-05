@@ -52,7 +52,6 @@
 {{- if dig "remoteControl" false . }}
   "remoteControlAtStartup": true,
 {{- end }}
-  "language": "Russian",
   "editorMode": "normal",
   "modelSettings": {
     "claude-opus-5": {
