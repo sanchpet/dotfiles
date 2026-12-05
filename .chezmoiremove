@@ -6,3 +6,9 @@
 .config/teleport/teleport.yaml
 Library/LaunchAgents/dev.sanchpet.teleport-node.plist
 .local/bin/home-desktop
+.local/bin/codex-proxy
+.local/bin/claude-sanitize-proxy
+.local/bin/gateway-statusline
+.local/bin/claude-scrub-tool-blocks
+Library/LaunchAgents/dev.sanchpet.codex-proxy.plist
+Library/LaunchAgents/dev.sanchpet.claude-sanitize.plist

@@ -32,8 +32,6 @@ disable_backends = ["ubi"]
 
 # === Agent tooling ===
 claude = "latest" # CLI; update via `mise up claude` (self-update off in [env])
-# No mise registry entry; pin the protocol adapter used by claude-codex.
-"github:router-for-me/CLIProxyAPI" = "8.0.72"
 # ailine (formerly claudeline) — Claude Code statusline. Upstream renamed the repository and the
 # release assets to ailine; the aqua entry still points at the old asset names and has no
 # lexfrei/ailine package yet, hence github:. The release archive ships only `ailine` — the
@@ -179,7 +177,6 @@ aqua = "latest"
 promtool = "latest"
 pint = "latest"
 yq = "4.53.3"
-codex = "latest"
 
 # Cloud, secrets & networking — Yandex Cloud CLI, out of group order because TOML requires
 # a sub-table to follow every plain key. Not in the mise registry (closed source, no GitHub
