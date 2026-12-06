@@ -301,11 +301,13 @@ redock() {
 # settings.json into every profile dir and symlinks the shared CLAUDE.md into it, so the
 # profiles differ only by identity, never by configuration. Work has one profile per team
 # subscription (.chezmoidata/claude-work-profiles.toml), to switch to when one hits its limit.
-# On the personal machine a bare `claude` starts the personal profile. A caller that already
-# set CLAUDE_CONFIG_DIR (a claude-work-* function, or a child of a running session) keeps it.
+# On the personal machine every claude starts the personal profile. An export, not a wrapper
+# function: cmux runs the binary by absolute path, which a function never sees, and that session
+# fell back to ~/.claude.json. A caller that already set CLAUDE_CONFIG_DIR (a claude-work-*
+# function, or a child of a running session) keeps it.
 claude-personal() { CLAUDE_CONFIG_DIR="$HOME/.claude-personal" command claude "$@" }
 {{ if eq .profile "personal" -}}
-claude() { CLAUDE_CONFIG_DIR="${CLAUDE_CONFIG_DIR:-$HOME/.claude-personal}" command claude "$@" }
+export CLAUDE_CONFIG_DIR="${CLAUDE_CONFIG_DIR:-$HOME/.claude-personal}"
 {{ end -}}
 {{ range .claudeWorkProfiles -}}
 claude-work-{{ .name }}() { CLAUDE_CONFIG_DIR="$HOME/.claude-work-{{ .name }}" command claude "$@" }

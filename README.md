@@ -463,4 +463,4 @@ The zsh config (`dot_zshrc.tmpl`) is kept as a `.tmpl` so a `{{ bitwarden ... }}
 
 ### Personal profile launcher
 
-`claude-personal` starts Claude Code on the personal profile (`~/.claude-personal`) with the subscription's own OAuth. On a machine whose chezmoi `profile` is `personal`, a bare `claude` does the same; a caller that already set `CLAUDE_CONFIG_DIR` — a `claude-work-*` function, or a child of a running session — keeps its own profile.
+`claude-personal` starts Claude Code on the personal profile (`~/.claude-personal`) with the subscription's own OAuth. On a machine whose chezmoi `profile` is `personal`, zsh exports `CLAUDE_CONFIG_DIR` pointing there, so a bare `claude` does the same, and so does a launcher that runs the binary by absolute path (cmux); a caller that already set `CLAUDE_CONFIG_DIR` — a `claude-work-*` function, or a child of a running session — keeps its own profile.
