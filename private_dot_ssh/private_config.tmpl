@@ -20,11 +20,16 @@ Match exec "test -n \"$CLAUDECODE\" -a -r ~/.ssh/agent_ed25519"
 	IdentityAgent none
 	IdentityFile ~/.ssh/agent_ed25519
 
+{{/* Same agent selection as dot_gitconfig.tmpl: legacy machines set only bitwarden.agent. */ -}}
+{{- $agent := dig "agent" "kind" "" . -}}
+{{- if and (not $agent) (dig "bitwarden" "agent" false .) }}{{ $agent = "bitwarden" }}{{ end -}}
 Host *
-{{ if eq (dig "agent" "kind" "" .) "1password" -}}
+{{- if eq $agent "1password" }}
 	IdentityAgent "~/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock"
-{{- else -}}
+{{- else if eq $agent "bitwarden" }}
 	# The cask build is unsandboxed and serves the socket from the real home. A sandboxed
 	# App Store build would put it under ~/Library/Containers/com.bitwarden.desktop/Data.
 	IdentityAgent ~/.bitwarden-ssh-agent.sock
+{{- else }}
+	# No vault agent configured (chezmoi data agent.kind): ssh keeps its default agent.
 {{- end }}

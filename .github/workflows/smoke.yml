@@ -174,6 +174,25 @@ jobs:
           fi
           echo "✅ git identity: personal base + data-driven work identity (out of repo)"
 
+      - name: ssh agent — a socket only for the vault agent the machine declares
+        run: |
+          export PATH="$HOME/.local/bin:$PATH"
+          # A machine with no agent data must not be pointed at a vault socket that does
+          # not exist: ssh then fails every host instead of using its default agent.
+          render() { chezmoi --config "$1" execute-template < private_dot_ssh/private_config.tmpl | grep -E '^[[:space:]]*IdentityAgent' | grep -v 'IdentityAgent none'; }
+          : > /tmp/no-agent.toml
+          printf '[data.agent]\n  kind = "1password"\n' > /tmp/agent-1p.toml
+          printf '[data.bitwarden]\n  agent = true\n' > /tmp/agent-bw.toml
+          if render /tmp/no-agent.toml; then
+            echo "❌ ssh config: IdentityAgent set with no vault agent declared"; exit 1
+          fi
+          render /tmp/agent-1p.toml | grep -q '1password/t/agent.sock' || { echo "❌ ssh config: agent.kind=1password not honoured"; exit 1; }
+          render /tmp/agent-bw.toml | grep -q 'bitwarden-ssh-agent.sock' || { echo "❌ ssh config: legacy bitwarden.agent not honoured"; exit 1; }
+          if chezmoi --config /tmp/no-agent.toml execute-template < dot_local/bin/executable_git-agent-sign.tmpl | grep -q 'bitwarden'; then
+            echo "❌ git-agent-sign: probes Bitwarden with no vault agent declared"; exit 1
+          fi
+          echo "✅ ssh agent: socket follows the declared vault agent, none when undeclared"
+
       - name: chezmoi re-init preserves a machine's existing data
         run: |
           export PATH="$HOME/.local/bin:$PATH"

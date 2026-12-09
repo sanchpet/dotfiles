@@ -11,9 +11,11 @@
 #
 # If the socket is absent (vault app closed or locked), fall through to the ambient
 # agent rather than forcing a dead socket — the error then names the real cause.
-{{ if eq (dig "agent" "kind" "" .) "1password" -}}
+{{- $agent := dig "agent" "kind" "" . -}}
+{{- if and (not $agent) (dig "bitwarden" "agent" false .) }}{{ $agent = "bitwarden" }}{{ end }}
+{{ if eq $agent "1password" -}}
 sock="$HOME/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock"
-{{- else -}}
+{{- else if eq $agent "bitwarden" -}}
 # Socket path differs by build: an unsandboxed cask serves ~/.bitwarden-ssh-agent.sock, the
 # App Store one serves it inside its sandbox container. Probe for one that answers rather than
 # one that exists — switching builds leaves the previous socket file behind, and a mere -S test
@@ -27,6 +29,8 @@ for candidate in "$HOME/.bitwarden-ssh-agent.sock" \
   # 2 means "cannot connect"; 1 is a reachable agent holding no identities.
   [ "$rc" -eq 2 ] || { sock="$candidate"; break; }
 done
+{{- else -}}
+sock=""
 {{- end }}
 [ -S "$sock" ] && export SSH_AUTH_SOCK="$sock"
 
