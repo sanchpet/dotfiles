@@ -1,1 +1,1 @@
-{{ template "claude-settings.json" (dict "chezmoi" .chezmoi "plugins" (dig "claudePluginsPersonal" false .) "remoteControl" true) -}}
+{{ template "claude-settings.json" (dict "chezmoi" .chezmoi "sharedPlugins" (dig "claudePluginsShared" false .) "plugins" (dig "claudePluginsPersonal" false .) "remoteControl" true) -}}

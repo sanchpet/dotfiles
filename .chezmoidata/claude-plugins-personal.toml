@@ -1,32 +1,21 @@
-# Claude plugins for the PERSONAL profile (~/.claude-personal), consumed by
+# Claude plugins for the PERSONAL profile (~/.claude-personal) on top of the
+# shared set in claude-plugins-shared.toml, consumed by
 # private_dot_claude-personal/private_settings.json.tmpl.
 #
 # Unlike claudePlugins for the work profile, this set lives in the repository:
-# both marketplaces are the owner's own and carry nothing an employer owns, so
+# its marketplaces are the owner's own and carry nothing an employer owns, so
 # keeping it here is what makes a fresh personal machine arrive with its tools
 # instead of silently having none. Third-party plugins are not added as their
 # own marketplaces here: armamentarium references them at a pinned commit, so
-# this file only connects marketplaces and switches plugins on. A machine
-# that needs a different set still wins — data in ~/.config/chezmoi/chezmoi.toml
-# overrides a .chezmoidata file.
-
-[claudePluginsPersonal.marketplaces.armamentarium.source]
-    source = "github"
-    repo = "sanchpet/armamentarium"
-[claudePluginsPersonal.marketplaces.armamentarium-privatum.source]
-    source = "github"
-    repo = "sanchpet/armamentarium-privatum"
+# this file only switches plugins on; the marketplaces come from the shared set.
+# A machine that needs a different set still wins — data in
+# ~/.config/chezmoi/chezmoi.toml overrides a .chezmoidata file.
 
 [claudePluginsPersonal.enabled]
-    "think@armamentarium" = true
-    "verify@armamentarium" = true
-    "techdoc@armamentarium" = true
-    "dialectic@armamentarium" = true
     "modern-web-guidance@armamentarium" = true
     "impeccable@armamentarium" = true
     "humanize@armamentarium-privatum" = true
     "humanize-gate@armamentarium-privatum" = true
-    "dotfiles@armamentarium-privatum" = true
     "yaml-madness@armamentarium-privatum" = true
     "cc-plugin-you-should-know@builtin" = true
 

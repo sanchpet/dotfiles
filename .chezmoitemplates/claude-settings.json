@@ -30,12 +30,16 @@
       "screencapture"
     ]
   },
-{{- with .plugins }}
-  "extraKnownMarketplaces": {{ .marketplaces | toJson }},
-  "enabledPlugins": {{ .enabled | toJson }},
-{{- with dig "env" false . }}
-  "env": {{ . | toJson }},
+{{- $own := .plugins | default dict }}
+{{- $shared := dig "sharedPlugins" false . | default dict }}
+{{- with merge dict (dig "marketplaces" dict $own) (dig "marketplaces" dict $shared) }}
+  "extraKnownMarketplaces": {{ . | toJson }},
 {{- end }}
+{{- with merge dict (dig "enabled" dict $own) (dig "enabled" dict $shared) }}
+  "enabledPlugins": {{ . | toJson }},
+{{- end }}
+{{- with dig "env" false $own }}
+  "env": {{ . | toJson }},
 {{- end }}
   "hooks": {
     "Stop": [

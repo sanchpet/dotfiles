@@ -1,0 +1,22 @@
+# Claude plugins every profile gets, personal and work alike, merged under each
+# profile's own set by .chezmoitemplates/claude-settings.json; the profile's own
+# entry wins, so `"name@marketplace" = false` there switches a shared one off.
+#
+# In the repository because both marketplaces are the owner's own and carry
+# nothing an employer owns. Plugins that only fit one venue stay in that
+# profile's set: humanize and humanize-gate would compete with the work
+# workspace's own voice tooling.
+
+[claudePluginsShared.marketplaces.armamentarium.source]
+    source = "github"
+    repo = "sanchpet/armamentarium"
+[claudePluginsShared.marketplaces.armamentarium-privatum.source]
+    source = "github"
+    repo = "sanchpet/armamentarium-privatum"
+
+[claudePluginsShared.enabled]
+    "think@armamentarium" = true
+    "verify@armamentarium" = true
+    "techdoc@armamentarium" = true
+    "dialectic@armamentarium" = true
+    "dotfiles@armamentarium-privatum" = true
