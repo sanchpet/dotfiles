@@ -1,24 +1,46 @@
 name: smoke
 
 on:
-  # Docs (*.md, LICENSE) don't affect the setup process, so skip the smoke run for
-  # doc-only changes. A commit touching both docs and real files still runs (paths-ignore
-  # skips only when every changed file matches). workflow_dispatch is the manual escape.
+  # Docs (*.md, LICENSE) don't affect the setup process, so a doc-only push to main skips
+  # the run (paths-ignore skips only when every changed file matches). A PR always runs:
+  # templates and pre-commit are required checks, and one that never reports leaves the PR
+  # waiting; only bare-machine skips a doc-only PR, via the changes job.
+  # workflow_dispatch is the manual escape.
   push:
     branches: [main]
     paths-ignore:
       - '**.md'
       - LICENSE
   pull_request:
-    paths-ignore:
-      - '**.md'
-      - LICENSE
   workflow_dispatch:
 
 jobs:
+  changes:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    outputs:
+      code: ${{ steps.diff.outputs.code }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - id: diff
+        env:
+          BASE: ${{ github.base_ref }}
+        run: |
+          files=$(git diff --name-only "origin/$BASE...HEAD")
+          if grep -vqE '(\.md$|^LICENSE$)' <<<"$files"; then
+            echo "code=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "code=false" >> "$GITHUB_OUTPUT"
+          fi
+
   # The repo is macOS-only by nature (Brewfile = Homebrew casks, installed only on
   # macOS). Linux is not tested: it is not among the target machines.
   bare-machine:
+    needs: changes
+    # changes is skipped outside PRs; !cancelled() keeps that from skipping this job too.
+    if: ${{ !cancelled() && (github.event_name != 'pull_request' || needs.changes.outputs.code == 'true') }}
     runs-on: macos-latest
     # chezmoi init triggers .chezmoi.toml.tmpl → promptStringOnce. In a non-TTY (CI)
     # the interactive prompt fails with "could not open a new TTY", so the profile is
@@ -246,3 +268,12 @@ jobs:
             echo "❌ mise: disable_backends must keep ubi banned in the mise config"; exit 1
           fi
           echo "✅ mise: no ubi backend, and the ban is declared"
+
+  # The repo's own hooks on every PR: a local hook is only as good as the machine that
+  # installed it. mise-action installs pre-commit at the version the repo's mise.toml pins.
+  pre-commit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: jdx/mise-action@v5
+      - run: pre-commit run --all-files --show-diff-on-failure

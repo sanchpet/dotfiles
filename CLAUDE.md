@@ -4,12 +4,12 @@ Personal dotfiles repository.
 
 ## Workflow
 
-- This repo is not versioned and does not have ci/cd. Thus create commits directly in main branch (small, focused commits with --signoff)
+- Branch + PR for every change, from a worktree next to this clone; small, focused commits with --signoff. `main` requires a PR and the `templates` and `pre-commit` checks; `bare-machine` is not required, because macOS runners can queue for hours. chezmoi reads its source from this clone, so try a branch with `chezmoi -S <worktree> apply` and pull `main` here once it merges.
 - When making any change to this repository, make sure `README.md` stays up to date.
 - This repo and code are maintained in English
 - **Check CI at the start of work, not by blocking after every push.** The `smoke` workflow has two jobs: a fast `templates` job (ubuntu, ~8s, renders the chezmoi templates) and a slow `bare-machine` job (macOS, full bootstrap + package install, 8+ min). When you first touch this repo in a session, check the latest run on `main` (`gh run list --workflow=smoke.yml --branch main --limit 1`; `gh` is a mise tool). If it failed, fix it before starting new work — a red `main` is a defect, not something to ignore (another machine's `chezmoi update` would apply broken config). Inspect failures with `gh run view <id> --log-failed`.
-- After pushing, a quick glance at the fast `templates` job is worth it, but **do not block waiting on the slow `bare-machine` job** — its result is picked up by the start-of-work check above.
-- Doc-only changes (`**.md`, e.g. this file or `README.md`) do not trigger `smoke` (see `paths-ignore` in `smoke.yml`), so they need no CI check at all.
+- Merge once `templates` and `pre-commit` are green; **do not block waiting on the slow `bare-machine` job** — its result is picked up by the start-of-work check above.
+- A doc-only PR (`**.md`, e.g. this file or `README.md`) still runs `templates` and `pre-commit`, since they are required; only `bare-machine` skips it.
 
 ## Installing tools
 
