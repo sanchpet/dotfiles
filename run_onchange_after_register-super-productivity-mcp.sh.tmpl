@@ -32,10 +32,9 @@ set -eu
 
 PROFILE="{{ dig "profile" "personal" . }}"
 
-# A work machine registers into every work profile (one per team subscription), a personal one
-# into the personal profile.
+# A work machine registers into the work profile, a personal one into the personal profile.
 case "$PROFILE" in
-  work) CONFIG_DIRS="{{ range $i, $p := .claudeWorkProfiles }}{{ if $i }} {{ end }}$HOME/.claude-work-{{ $p.name }}{{ end }}" ;;
+  work) CONFIG_DIRS="$HOME/.claude-work" ;;
   *)    CONFIG_DIRS="$HOME/.claude-personal" ;;
 esac
 
