@@ -2,4 +2,6 @@
 # NOT deployed to $HOME (see .chezmoiignore). The user's global tools live in
 # dot_config/mise/config.toml (→ ~/.config/mise/config.toml).
 [tools]
-pre-commit = { version = "4.6.0", postinstall = "mise exec -- pre-commit install --install-hooks || true" }
+# The hook itself comes from git's template dir (dot_gitconfig.tmpl): a postinstall here ran only
+# when mise installed this version, so a machine that already had it never got the hook.
+pre-commit = "4.6.0"
