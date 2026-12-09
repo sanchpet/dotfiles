@@ -72,7 +72,7 @@ jobs:
           # second copy in ~/.local/share/chezmoi. Without a registered SSH key the origin→SSH
           # switch (bootstrap step 8) must not fire, so the clone stays on HTTPS in CI.
           src="$(chezmoi source-path)"
-          git -C "$src" remote get-url origin | grep -q '^https://' \
+          grep -q '^https://' <<<"$(git -C "$src" remote get-url origin)" \
             || { echo "❌ chezmoi source origin is not HTTPS in CI ($src)"; exit 1; }
           echo "✅ core bootstrap OK"
 
@@ -215,9 +215,9 @@ jobs:
           if render /tmp/no-agent.toml; then
             echo "❌ ssh config: IdentityAgent set with no vault agent declared"; exit 1
           fi
-          render /tmp/agent-1p.toml | grep -q '1password/t/agent.sock' || { echo "❌ ssh config: agent.kind=1password not honoured"; exit 1; }
-          render /tmp/agent-bw.toml | grep -q 'bitwarden-ssh-agent.sock' || { echo "❌ ssh config: legacy bitwarden.agent not honoured"; exit 1; }
-          if chezmoi --config /tmp/no-agent.toml execute-template < dot_local/bin/executable_git-agent-sign.tmpl | grep -q 'bitwarden'; then
+          grep -q '1password/t/agent.sock' <<<"$(render /tmp/agent-1p.toml)" || { echo "❌ ssh config: agent.kind=1password not honoured"; exit 1; }
+          grep -q 'bitwarden-ssh-agent.sock' <<<"$(render /tmp/agent-bw.toml)" || { echo "❌ ssh config: legacy bitwarden.agent not honoured"; exit 1; }
+          if grep -q 'bitwarden' <<<"$(chezmoi --config /tmp/no-agent.toml execute-template < dot_local/bin/executable_git-agent-sign.tmpl)"; then
             echo "❌ git-agent-sign: probes Bitwarden with no vault agent declared"; exit 1
           fi
           echo "✅ ssh agent: socket follows the declared vault agent, none when undeclared"
