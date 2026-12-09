@@ -201,6 +201,18 @@ jobs:
           if grep -q 'ci-work@example.test' <<<"$asp"; then
             echo "❌ allowed_signers: work principal leaked into a personal render"; exit 1
           fi
+          # work.gitHost hands https credentials for that host to glab, replacing the
+          # system helper; without it no credential section renders.
+          if grep -q '^\[credential' <<<"$g$gw"; then
+            echo "❌ gitconfig: credential section rendered without work.gitHost"; exit 1
+          fi
+          printf '[data]\n  profile = "work"\n[data.work]\n  gitHost = "gitlab.example.test"\n' > /tmp/work-host.toml
+          gh_=$(chezmoi --config /tmp/work-host.toml execute-template < dot_gitconfig.tmpl)
+          if ! grep -qF '[credential "https://gitlab.example.test"]' <<<"$gh_" \
+            || ! grep -qxF $'\thelper =' <<<"$gh_" \
+            || ! grep -qE $'^\thelper = !.*/mise/shims/glab auth git-credential$' <<<"$gh_"; then
+            echo "❌ gitconfig: work.gitHost must reset the helper and hand the host to glab"; exit 1
+          fi
           echo "✅ git identity: personal base + data-driven work identity (out of repo)"
 
       - name: ssh agent — a socket only for the vault agent the machine declares

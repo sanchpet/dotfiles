@@ -6,8 +6,9 @@
 # profile — the machine's role. Drives per-machine variations in templates
 # (e.g. work-only casks in Brewfile.tmpl: if eq .profile "work").
 #
-# work.* — corporate git identity (name/email), the dir its repos live under, and the
-# public key their commits are signed with. Kept out of this PUBLIC repo entirely: the
+# work.* — corporate git identity (name/email), the dir its repos live under, the
+# public key their commits are signed with, and the GitLab host whose https
+# credentials come from glab. Kept out of this PUBLIC repo entirely: the
 # values exist only in the generated machine-local config. Blank work.email means the
 # machine has no corporate identity, and the work includeIf / work.inc are omitted.
 # NEVER put a real employer value in a default below — it would land in the public source.
@@ -46,6 +47,12 @@
 {{- $workSignKey := dig "work" "signingKey" "" . -}}
 {{- if env "DOTFILES_WORK_SIGNING_KEY" -}}{{- $workSignKey = env "DOTFILES_WORK_SIGNING_KEY" -}}
 {{- else if stdinIsATTY -}}{{- $workSignKey = promptStringOnce . "work.signingKey" "Corporate git signing PUBLIC key, type+blob (blank = no signing for work repos)" $workSignKey -}}{{- end -}}
+{{- /* work.gitHost — the corporate GitLab host. Git asks glab for https credentials there, */ -}}
+{{- /* so a private repo cloned over https (pre-commit fetches hook repos that way) needs   */ -}}
+{{- /* no second token. Blank means no such section in .gitconfig.                          */ -}}
+{{- $workGitHost := dig "work" "gitHost" "" . -}}
+{{- if env "DOTFILES_WORK_GIT_HOST" -}}{{- $workGitHost = env "DOTFILES_WORK_GIT_HOST" -}}
+{{- else if stdinIsATTY -}}{{- $workGitHost = promptStringOnce . "work.gitHost" "Corporate GitLab host for https credentials via glab (blank if none)" $workGitHost -}}{{- end -}}
 {{- /* agent.* — which vault agent serves this machine's keys, and that machine's signing */ -}}
 {{- /* PUBLIC key. Carried through rather than prompted: it is set out of band, and this   */ -}}
 {{- /* template must not be the reason it disappears. dot_gitconfig.tmpl reads it to pick  */ -}}
@@ -75,7 +82,7 @@
 {{- $root := . -}}
 {{- $data := dict
       "profile" $profile
-      "work" (dict "name" $workName "email" $workEmail "gitdir" $workGitdir "signingKey" $workSignKey)
+      "work" (dict "name" $workName "email" $workEmail "gitdir" $workGitdir "signingKey" $workSignKey "gitHost" $workGitHost)
       "agent" (dict "kind" $agentKind "signingKey" $agentSignKey)
       "bitwarden" (dict "agent" $bwAgent "server" $bwServer) -}}
 {{- range $key := list "claudePlugins" "krew" -}}

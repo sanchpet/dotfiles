@@ -91,3 +91,13 @@
 [includeIf "gitdir:{{ $workGitdir }}"]
 	path = ~/.config/git/work.inc
 {{- end }}
+
+{{- $workGitHost := dig "work" "gitHost" "" . }}
+{{- if $workGitHost }}
+# https to the corporate GitLab authenticates with glab's token. The empty helper
+# drops the system osxkeychain for this host, so no stale copy of a rotated token
+# is stored there and answered first.
+[credential "https://{{ $workGitHost }}"]
+	helper =
+	helper = !{{ .chezmoi.homeDir }}/.local/share/mise/shims/glab auth git-credential
+{{- end }}
