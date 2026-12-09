@@ -47,7 +47,7 @@ This file lives in a **public** dotfiles repo — keep it free of private detail
 
 ## Branches & PRs
 
-- **Branch + PR from the first change** — no committing straight to `main`, no bootstrap-and-forget. Exception: repos explicitly designated for direct-to-main (a teaching/learning repo, a personal dotfiles repo) — those say so in their own `CLAUDE.md`.
+- **Branch + PR from the first change** — no committing straight to `main`, no bootstrap-and-forget. Exception: repos explicitly designated for direct-to-main (a teaching/learning repo) — those say so in their own `CLAUDE.md`.
 - **Merge your own PRs once CI is green** — in the owner's repos this is delegated; don't ask per PR, merge (`gh pr merge --squash`) and report it done with the link. Two limits: a repo or PR the owner has flagged as needing another human's review, and anyone else's repo — there, push the branch and stop. Green CI is necessary, not sufficient: it only proves what the pipeline checks, so a change whose real risk sits outside CI's reach still gets raised before merging.
 - **Draft while the work is genuinely in progress** (more commits coming, spans sessions) — `gh pr create --draft`; open it **ready** when it's a complete change the owner will review and merge promptly (in a solo repo they're the sole reviewer, so a needless draft step just adds friction). The PR body says **WHAT/WHY**, not HOW (the diff shows how).
 - **Branch on the upstream repo when you have push access** — create the feature branch on `origin`, not a personal fork. Fork PRs don't receive CI secrets (registry push, etc.), so their pipelines can't go green. Fork only when you lack upstream push access.
