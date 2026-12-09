@@ -142,6 +142,13 @@ jobs:
           if ! grep -q 'email = ci-work@example.test' <<<"$wi"; then
             echo "❌ work.inc: work email not rendered from data"; exit 1
           fi
+          # A gitdir typed without its trailing slash would match only that directory itself,
+          # so the template must add the slash.
+          printf '[data]\n  profile = "work"\n[data.work]\n  name = "ci-work"\n  email = "ci-work@example.test"\n  gitdir = "~/work-repos"\n' > /tmp/work-noslash.toml
+          gn=$(chezmoi --config /tmp/work-noslash.toml execute-template < dot_gitconfig.tmpl)
+          if ! grep -q 'gitdir:~/work-repos/"' <<<"$gn"; then
+            echo "❌ gitconfig: work.gitdir without a trailing slash must get one"; exit 1
+          fi
           # No work signing key declared → signing is off under the work dir. The
           # personal key must never sign the employer's commits: that host cannot
           # verify it, so the signature only discloses the personal key.
