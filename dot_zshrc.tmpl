@@ -299,18 +299,17 @@ redock() {
 # registrations (.claude.json) and session history — so each account authenticates on its
 # own and work connectors never mix with personal ones. chezmoi deploys the same
 # settings.json into every profile dir and symlinks the shared CLAUDE.md into it, so the
-# profiles differ only by identity, never by configuration. Work has one profile per team
-# subscription (.chezmoidata/claude-work-profiles.toml), to switch to when one hits its limit.
-# On the personal machine every claude starts the personal profile. An export, not a wrapper
-# function: cmux runs the binary by absolute path, which a function never sees, and that session
-# fell back to ~/.claude.json. A caller that already set CLAUDE_CONFIG_DIR (a claude-work-*
-# function, or a child of a running session) keeps it.
+# profiles differ only by identity, never by configuration. Every claude starts the profile
+# matching the machine's chezmoi profile. An export, not a wrapper function: cmux runs the binary
+# by absolute path, which a function never sees, and that session fell back to ~/.claude.json.
+# A caller that already set CLAUDE_CONFIG_DIR (claude-personal / claude-work, or a child of a
+# running session) keeps it.
 claude-personal() { CLAUDE_CONFIG_DIR="$HOME/.claude-personal" command claude "$@" }
+claude-work() { CLAUDE_CONFIG_DIR="$HOME/.claude-work" command claude "$@" }
 {{ if eq .profile "personal" -}}
 export CLAUDE_CONFIG_DIR="${CLAUDE_CONFIG_DIR:-$HOME/.claude-personal}"
-{{ end -}}
-{{ range .claudeWorkProfiles -}}
-claude-work-{{ .name }}() { CLAUDE_CONFIG_DIR="$HOME/.claude-work-{{ .name }}" command claude "$@" }
+{{ else if eq .profile "work" -}}
+export CLAUDE_CONFIG_DIR="${CLAUDE_CONFIG_DIR:-$HOME/.claude-work}"
 {{ end }}
 # --- Aliases: kubectl extras (the omz `kubectl` plugin provides k/kl/kgp/kgaa/...) ---
 # Only what the plugin lacks. Note: plugin's `kga` = `get all`, all-namespaces = `kgaa`.

@@ -23,7 +23,7 @@ ENDPOINT="https://labs.iximiuz.com/mcp"
 command -v claude >/dev/null 2>&1 || { echo "ixlabs: claude not on PATH — skipping registration"; exit 0; }
 
 pending=""
-for config_dir in "$HOME/.claude-personal"{{ range .claudeWorkProfiles }} "$HOME/.claude-work-{{ .name }}"{{ end }}; do
+for config_dir in "$HOME/.claude-personal" "$HOME/.claude-work"; do
   profile=$(basename "$config_dir" | sed 's/^\.claude-//')
 
   # `mcp get` rather than `mcp list`: it reads the config without a health check, so an
