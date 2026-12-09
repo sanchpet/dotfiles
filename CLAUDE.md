@@ -8,7 +8,7 @@ Personal dotfiles repository.
 - When making any change to this repository, make sure `README.md` stays up to date.
 - This repo and code are maintained in English
 - **Check CI at the start of work, not by blocking after every push.** The `smoke` workflow has two jobs: a fast `templates` job (ubuntu, ~8s, renders the chezmoi templates) and a slow `bare-machine` job (macOS, full bootstrap + package install, 8+ min). When you first touch this repo in a session, check the latest run on `main` (`gh run list --workflow=smoke.yml --branch main --limit 1`; `gh` is a mise tool). If it failed, fix it before starting new work — a red `main` is a defect, not something to ignore (another machine's `chezmoi update` would apply broken config). Inspect failures with `gh run view <id> --log-failed`.
-- Merge once `templates` and `pre-commit` are green; **do not block waiting on the slow `bare-machine` job** — its result is picked up by the start-of-work check above.
+- `templates` and `pre-commit` are the required checks; **do not block waiting on the slow `bare-machine` job** — its result is picked up by the start-of-work check above.
 - A doc-only PR (`**.md`, e.g. this file or `README.md`) still runs `templates` and `pre-commit`, since they are required; only `bare-machine` skips it.
 
 ## Installing tools
