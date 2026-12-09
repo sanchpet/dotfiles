@@ -157,6 +157,9 @@ upctl = "latest" # UpCloud CLI (registry: aqua:UpCloudLtd/upcloud-cli)
 
 # === Quality & linting ===
 shellcheck = "latest"
+# pre-commit — machine-wide so the hook in git's template dir (~/.gitconfig init.templateDir)
+# finds it in every clone; a repo still pins its own version in its mise.toml.
+pre-commit = "latest"
 actionlint = "latest"          # GitHub Actions workflow linter
 hadolint = "latest"            # Dockerfile linter — the same one work CI runs, so findings match locally
 kubeconform = "latest"         # k8s manifest schema validation — offline, no cluster needed

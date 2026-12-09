@@ -1,0 +1,19 @@
+#!/bin/sh
+# Fill git's init.templateDir with pre-commit's hooks, so every clone runs its repo's
+# .pre-commit-config.yaml from the first commit rather than after a `pre-commit install`
+# somebody has to remember. A repo without a config passes: the hook skips it.
+#
+# revision: 1  — bump to force a re-run after editing below.
+#
+# Fails rather than skips when pre-commit is missing: a run_onchange script that exits 0 is
+# recorded as done and never runs again, which is how this repo's own hook went missing before.
+set -eu
+
+PRE_COMMIT="$HOME/.local/share/mise/shims/pre-commit"
+[ -x "$PRE_COMMIT" ] || { echo "git template: pre-commit missing — run mise install, then chezmoi apply" >&2; exit 1; }
+
+"$PRE_COMMIT" init-templatedir -t pre-commit -t commit-msg "$HOME/.config/git/template"
+
+# On a new machine this clone predates the template. `git init` in an existing repo only adds
+# the hooks it lacks.
+git -C "{{ .chezmoi.sourceDir }}" init -q
