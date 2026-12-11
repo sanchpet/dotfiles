@@ -6,8 +6,8 @@
 #
 # revision: 1  — bump to force a re-run after editing the intent below.
 #
-# The system reads this plist at login, so a write here shows up after the next login rather than
-# immediately; a shortcut set through the System Settings pane is live at once.
+# The system reads this plist only at login; activateSettings -u makes the running session reload it.
+# It is a private-framework binary, so a macOS without it falls back to the next login.
 set -eu
 
 [ "$(uname -s)" = "Darwin" ] || exit 0
@@ -22,4 +22,10 @@ defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 31 '
       <array><integer>65535</integer><integer>105</integer><integer>8388608</integer></array>
     </dict>
   </dict>'
+activate=/System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings
+if [ -x "$activate" ]; then
+  "$activate" -u
+else
+  echo "screenshot: activateSettings not found, the hotkey takes effect at the next login"
+fi
 echo "screenshot: F13 copies a selected area to the clipboard"
