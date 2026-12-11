@@ -192,7 +192,7 @@ Same groups, same order. Most casks go on every machine; where one does not, its
 | Tool | Purpose | Link |
 |------|---------|------|
 | Slack | Team chat client (self-updating cask) — **personal profile only**; the corporate workspace runs on the MDM-supplied build | [site](https://slack.com) |
-| Telegram | Messenger — the native macOS client, not the Qt-based Telegram Desktop | [site](https://macos.telegram.org) |
+| Telegram Desktop | Messenger — the cross-platform Qt client, preferred over the native macOS one | [site](https://desktop.telegram.org) |
 | Super Productivity | To-do list + Pomodoro + time tracking (MIT, local-first) — the time-accounting instrument; see [Agent access](#agent-access-mcp) | [github](https://github.com/super-productivity/super-productivity) |
 | WakaTime | Menu-bar time tracker — whole-system activity beyond editor plugins | [docs](https://wakatime.com/mac) |
 | f.lux | Screen colour temperature by time of day — finer than Night Shift; turn Night Shift off so they don't stack | [site](https://justgetflux.com) |
