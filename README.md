@@ -177,7 +177,7 @@ Same groups, same order. Most casks go on every machine; where one does not, its
 
 | Tool | Purpose | Link |
 |------|---------|------|
-| Bitwarden | Password manager — also serves the SSH agent that signs commits and authenticates git. Cask rather than the App Store build, which cannot be reinstalled without a signed-in Store — **personal profile only**; a work machine gets its password manager from the employer's MDM | [site](https://bitwarden.com) |
+| Bitwarden | Password manager on every machine. Serves the SSH agent that signs commits and authenticates git where `agent.kind` is `bitwarden`; on a work machine 1Password, from the employer's MDM, keeps that role. Cask rather than the App Store build, which cannot be reinstalled without a signed-in Store | [site](https://bitwarden.com) |
 | AmneziaVPN | VPN client — the desktop side of the VPN fleet. **Personal profile only** | [github](https://github.com/amnezia-vpn/amnezia-client) |
 | GLKVM | GL.iNet KVM-over-IP client — remote console/BIOS access to homelab nodes. Cask rather than App Store: the two are separate channels for the same app, and a vendor-site update leaves a `mas` declaration unsatisfiable. **Personal profile only** — the nodes are personal infrastructure | [site](https://www.gl-inet.com/products/glkvm/) |
 
