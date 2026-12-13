@@ -1,0 +1,86 @@
+#!/usr/bin/env bash
+# upgrade — apply every pending software update on this machine; the counterpart of `updates`,
+# which only reports. A failing step is reported and the rest still run; the exit code is
+# non-zero if any step failed.
+#
+#   upgrade                  all steps, in order: brew, mas, mise, claude
+#   upgrade mise claude      only the named steps
+#
+#   brew    brew update + brew upgrade (auto_updates casks are left to their own updater)
+#   mas     App Store apps from the Brewfile's mas entries
+#   mise    mise itself, then every tool with a fresh release list (same as `miseup`)
+#   claude  marketplaces + user-scope plugins of each Claude Code profile (~/.claude-*)
+#
+# mise runs before claude so the plugin update is done by the freshly upgraded binary.
+# Plugin updates need a session restart; open sessions keep the old version until then.
+set -uo pipefail
+
+all_steps=(brew mas mise claude)
+failed=()
+
+step() { printf '\n\033[1m==> %s\033[0m\n' "$*"; }
+skip() { printf '    skipped: %s\n' "$*"; }
+run() { "$@" || { failed+=("$current"); return 1; }; }
+
+do_brew() {
+  command -v brew >/dev/null 2>&1 || { skip "brew not installed"; return; }
+  run brew update && run brew upgrade
+}
+
+do_mas() {
+  command -v mas >/dev/null 2>&1 || { skip "mas not installed"; return; }
+  run mas upgrade
+}
+
+do_mise() {
+  command -v mise >/dev/null 2>&1 || { skip "mise not installed"; return; }
+  # Release lists are cached ~24h, which would hide a release published since.
+  run mise self-update --yes && run mise cache clear && run mise upgrade
+}
+
+do_claude() {
+  command -v claude >/dev/null 2>&1 || { skip "claude not installed"; return; }
+  local dir ids id found=0
+  for dir in "$HOME"/.claude-*/; do
+    dir="${dir%/}"
+    [ -f "$dir/plugins/installed_plugins.json" ] || continue
+    found=1
+    printf -- '--- profile %s\n' "${dir##*/}"
+    run env CLAUDE_CONFIG_DIR="$dir" claude plugin marketplace update || continue
+    # @builtin plugins ship inside the claude binary; the mise step updates them.
+    ids="$(CLAUDE_CONFIG_DIR="$dir" claude plugin list --json \
+      | jq -r '.[] | select(.scope == "user" and (.id | endswith("@builtin") | not)) | .id' \
+      | sort -u)" \
+      || { failed+=("$current"); continue; }
+    # No --yes: a plugin whose marketplace changed its install command must be shown to a person.
+    for id in $ids; do
+      run env CLAUDE_CONFIG_DIR="$dir" claude plugin update --scope user "$id"
+    done
+  done
+  [ "$found" = 1 ] || skip "no Claude profile with plugins"
+}
+
+case "${1:-}" in -h | --help) sed -n '2,16p' "$0"; exit 0 ;; esac
+
+steps=("$@")
+[ ${#steps[@]} -eq 0 ] && steps=("${all_steps[@]}")
+for current in "${steps[@]}"; do
+  case " ${all_steps[*]} " in
+    *" $current "*) ;;
+    *) echo "upgrade: unknown step '$current' (steps: ${all_steps[*]})" >&2; exit 2 ;;
+  esac
+done
+
+for current in "${steps[@]}"; do
+  step "$current"
+  "do_$current"
+done
+
+# Refresh the `updates` cache so the next shell does not announce what was just upgraded.
+command -v updates >/dev/null 2>&1 && updates --bg
+
+if [ ${#failed[@]} -gt 0 ]; then
+  printf '\n\033[31m✗ failed: %s\033[0m\n' "$(printf '%s\n' "${failed[@]}" | sort -u | tr '\n' ' ')"
+  exit 1
+fi
+printf '\n\033[32m✓ all done\033[0m — restart Claude sessions to load updated plugins\n'
