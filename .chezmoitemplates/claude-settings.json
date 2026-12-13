@@ -32,13 +32,15 @@
   },
 {{- $own := .plugins | default dict }}
 {{- $shared := dig "sharedPlugins" false . | default dict }}
-{{- with merge dict (dig "marketplaces" dict $own) (dig "marketplaces" dict $shared) }}
+{{- /* Machine-local additions from the chezmoi config; they win over the repo sets. */}}
+{{- $local := dig "localPlugins" false . | default dict }}
+{{- with merge dict (dig "marketplaces" dict $local) (dig "marketplaces" dict $own) (dig "marketplaces" dict $shared) }}
   "extraKnownMarketplaces": {{ . | toJson }},
 {{- end }}
-{{- with merge dict (dig "enabled" dict $own) (dig "enabled" dict $shared) }}
+{{- with merge dict (dig "enabled" dict $local) (dig "enabled" dict $own) (dig "enabled" dict $shared) }}
   "enabledPlugins": {{ . | toJson }},
 {{- end }}
-{{- with dig "env" false $own }}
+{{- with merge dict (dig "env" dict $local) (dig "env" dict $own) }}
   "env": {{ . | toJson }},
 {{- end }}
   "hooks": {
