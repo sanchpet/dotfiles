@@ -2,7 +2,7 @@
 # updates — report (never apply) available updates for Homebrew + mise and their packages.
 # Network checks are cached under $XDG_CACHE_HOME/dotfiles-updates; the .zshrc daily hook
 # refreshes them in the background so the prompt never blocks (mise's version endpoint is
-# DPI-throttled abroad and can hang ~20s). Upgrades stay manual — this only prints commands.
+# DPI-throttled abroad and can hang ~20s). This only reports; `upgrade` applies everything.
 #
 #   updates            report the cached summary (+ how stale it is)
 #   updates -r         refresh now (foreground), then report
@@ -40,7 +40,7 @@ _collect() {
     local c
     while IFS= read -r c; do
       [ -z "$c" ] && continue
-      brew info --cask "$c" 2>/dev/null | grep -qF '(auto_updates)' && continue
+      grep -qF '(auto_updates)' <<<"$(brew info --cask "$c" 2>/dev/null)" && continue
       casks+="$c"$'\n'
     done < <(HOMEBREW_NO_AUTO_UPDATE=1 brew outdated --quiet --cask 2>/dev/null)
     casks="$(printf '%s' "$casks" | sed '/^[[:space:]]*$/d')"
@@ -83,7 +83,7 @@ _report() {                                            # $1 = full | quiet
   if [ -s "$summary" ]; then
     printf '📦 updates available (checked %s):\n' "$checked"
     sed 's/^/  /' "$summary"
-    printf '   apply → brew update && brew upgrade · mise upgrade · mise self-update\n'
+    printf '   apply → upgrade  (or one step: upgrade brew|mas|mise|claude)\n'
   else
     [ "$mode" = quiet ] && return 0
     printf '✓ mise + brew up to date (checked %s)\n' "$checked"
