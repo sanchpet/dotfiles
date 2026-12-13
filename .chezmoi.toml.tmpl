@@ -85,7 +85,7 @@
       "work" (dict "name" $workName "email" $workEmail "gitdir" $workGitdir "signingKey" $workSignKey "gitHost" $workGitHost)
       "agent" (dict "kind" $agentKind "signingKey" $agentSignKey)
       "bitwarden" (dict "agent" $bwAgent "server" $bwServer) -}}
-{{- range $key := list "claudePlugins" "krew" -}}
+{{- range $key := list "claudePlugins" "claudePluginsPersonalLocal" "krew" -}}
 {{-   $carried := dig $key false $root -}}
 {{-   if $carried -}}{{- $data = set $data $key $carried -}}{{- end -}}
 {{- end }}
