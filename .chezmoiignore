@@ -25,7 +25,6 @@ mise.toml
 {{ if ne .profile "personal" }}
 Library/LaunchAgents/dev.sanchpet.mcp-tg.plist
 Library/LaunchAgents/dev.sanchpet.mcp-tg-agent.plist
-Library/LaunchAgents/dev.sanchpet.flat-watch.plist
 {{ end }}
 
 # Personal-contour agents that read ~/hypomnemata or start a personal-only app. Each already
