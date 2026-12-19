@@ -170,7 +170,6 @@ Same groups, same order. Most casks go on every machine; where one does not, its
 | Tool | Purpose | Link |
 |------|---------|------|
 | OrbStack | Docker-compatible container & Linux VM runtime, replaces Docker Desktop (launch once to start the engine) | [docs](https://docs.orbstack.dev/) |
-| Freelens | Kubernetes IDE (open-source Lens fork) | [github](https://github.com/freelensapp/freelens) |
 
 #### Cloud, secrets & networking
 
