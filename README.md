@@ -163,7 +163,6 @@ Same groups, same order. Most casks go on every machine; where one does not, its
 | Tool | Purpose | Link |
 |------|---------|------|
 | cmux | Ghostty-based terminal with vertical tabs + notifications for AI coding agents | [site](https://www.cmux.dev/) |
-| Visual Studio Code | Primary code editor (self-updating; adopted into brew) — **personal profile only**; a work machine gets it from the employer's MDM | [docs](https://code.visualstudio.com) |
 | Obsidian | Markdown knowledge base / vault editor (hypomnemata exocortex; self-updating cask) | [site](https://obsidian.md) |
 
 #### Kubernetes, IaC & containers
@@ -180,12 +179,6 @@ Same groups, same order. Most casks go on every machine; where one does not, its
 | Bitwarden | Password manager on every machine. Serves the SSH agent that signs commits and authenticates git where `agent.kind` is `bitwarden`; on a work machine 1Password, from the employer's MDM, keeps that role. Cask rather than the App Store build, which cannot be reinstalled without a signed-in Store | [site](https://bitwarden.com) |
 | AmneziaVPN | VPN client — the desktop side of the VPN fleet. **Personal profile only** | [github](https://github.com/amnezia-vpn/amnezia-client) |
 | GLKVM | GL.iNet KVM-over-IP client — remote console/BIOS access to homelab nodes. Cask rather than App Store: the two are separate channels for the same app, and a vendor-site update leaves a `mas` declaration unsatisfiable. **Personal profile only** — the nodes are personal infrastructure | [site](https://www.gl-inet.com/products/glkvm/) |
-
-#### Media & documents
-
-| Tool | Purpose | Link |
-|------|---------|------|
-| Yandex Music | Desktop music player (self-updating cask) | [site](https://music.yandex.ru) |
 
 #### System & productivity
 
