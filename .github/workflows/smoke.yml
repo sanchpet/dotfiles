@@ -122,7 +122,7 @@ jobs:
           bw=$(chezmoi --config /tmp/work.toml execute-template < Brewfile.tmpl)
           bp=$(chezmoi --config /tmp/personal.toml execute-template < Brewfile.tmpl)
           for b in "$bw" "$bp"; do
-            grep -q 'cask "freelens"' <<<"$b" || { echo "❌ Brewfile.tmpl: missing shared cask freelens"; exit 1; }
+            grep -q 'cask "obsidian"' <<<"$b" || { echo "❌ Brewfile.tmpl: missing shared cask obsidian"; exit 1; }
           done
           if ! grep -q 'cask "slack"' <<<"$bp"; then
             echo "❌ personal: missing personal-only cask slack"; exit 1

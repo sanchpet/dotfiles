@@ -13,3 +13,6 @@ Library/LaunchAgents/dev.sanchpet.teleport-node.plist
 Library/LaunchAgents/dev.sanchpet.codex-proxy.plist
 Library/LaunchAgents/dev.sanchpet.claude-sanitize.plist
 Library/LaunchAgents/dev.sanchpet.flat-watch.plist
+Library/LaunchAgents/dev.sanchpet.week-time.plist
+Library/LaunchAgents/dev.sanchpet.swiftbar.plist
+.local/share/swiftbar/workday.60s.py
