@@ -57,6 +57,9 @@ jobs:
       - name: Clone + bootstrap (as in the README quickstart)
         run: |
           git clone "https://github.com/${{ github.repository }}" "$HOME/dotfiles"
+          # A plain clone lands on main; without this a PR run tests main, not the PR.
+          git -C "$HOME/dotfiles" fetch --quiet origin "$GITHUB_SHA"
+          git -C "$HOME/dotfiles" checkout --quiet --detach "$GITHUB_SHA"
           bash "$HOME/dotfiles/bootstrap.sh"
 
       - name: Verify (core — mise / chezmoi / dotfiles / omz)
