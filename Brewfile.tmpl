@@ -47,9 +47,6 @@ cask "freelens"           # Kubernetes IDE (open-source Lens fork)
 # Cloud, secrets & networking
 cask "bitwarden"          # password manager. Cask rather than the App Store build: the sandboxed one is slower to reach and cannot be reinstalled without a signed-in Store. It serves the SSH agent that signs commits and authenticates git only where agent.kind = bitwarden (see ~/.ssh/config IdentityAgent); on a work machine 1Password keeps that role
 
-# Media & documents
-cask "yandex-music"       # Yandex Music desktop player (self-updating cask)
-
 # System & productivity
 cask "telegram-desktop"   # Telegram Desktop — the cross-platform Qt client, preferred over the native macOS one (cask `telegram`)
 cask "super-productivity" # To-do list + Pomodoro + time tracking (MIT, local-first). Replaces Focus To-Do as the time-accounting instrument: its data is a local directory that can live inside the vault, and it publishes a plugin API, so an agent reads the accounting without reverse-engineering a vendor's private endpoints
@@ -60,12 +57,9 @@ cask "zotero"             # reference manager + PDF reader: annotations sync wit
 cask "swiftbar"           # runs a script on a timer and puts its stdout in the menu bar — hosts `workday.60s.py`, which shows the working day's start and length from Super Productivity's own accounting. All machines, work included: the plugin reads numeric day aggregates only, never task content (its header states the contract). Replaced the Apple Stopwatch, whose live view redrew at 30 fps for ~22% of a core
 
 # === Personal machine only (profile = personal) ===
-# A work machine gets its editor, chat client and 1Password from the employer's MDM —
-# declaring them here too would have brew install a second copy into an occupied /Applications
-# slot. The VPN and KVM clients reach personal infrastructure and have no business there at all.
+# A work machine gets its chat client from the employer's MDM — declaring it here too
+# would have brew install a second copy into an occupied /Applications slot. The VPN and KVM clients reach personal infrastructure and have no business there at all.
 {{ if eq (dig "profile" "personal" .) "personal" -}}
-# Shell, terminal & editing
-cask "visual-studio-code" # primary editor (self-updating; cask is auto_updates, brew won't fight it)
 # Cloud, secrets & networking
 cask "amneziavpn"         # AmneziaVPN client — the desktop side of the VPN fleet
 cask "glkvm"              # GL.iNet KVM-over-IP client — remote console/BIOS access to homelab nodes. Cask, not mas: the App Store entry and the vendor download are different channels for the same app, and updating from the vendor site (which the app prompts for) leaves a mas declaration unsatisfiable
