@@ -284,6 +284,21 @@ jobs:
           fi
           echo "✅ mise: no ubi backend, and the ban is declared"
 
+      - name: run scripts — every script template renders into valid sh
+        run: |
+          export PATH="$HOME/.local/bin:$PATH"
+          # --source: on the runner chezmoi's default source dir is empty, and these templates
+          # read .chezmoidata and glob the source tree.
+          fail=0
+          for t in $(find .chezmoiscripts -name '*.sh.tmpl'); do
+            if ! s=$(chezmoi --source "$PWD" execute-template < "$t"); then
+              echo "❌ $t: does not render"; fail=1; continue
+            fi
+            sh -n <<<"$s" || { echo "❌ $t: rendered script is not valid sh"; fail=1; }
+          done
+          [ "$fail" = 0 ] && echo "✅ run scripts: every template renders into valid sh"
+          exit "$fail"
+
       - name: mcp servers — every declared server renders into a valid registration
         run: |
           export PATH="$HOME/.local/bin:$PATH"
