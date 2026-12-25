@@ -9,6 +9,12 @@
 #   requires  commands that must be on PATH, or absolute/~ paths that must be executable;
 #             a missing one skips that server with a message instead of failing the apply
 #   hint      lines printed only when the server was newly registered
+#
+# Deleting a table does not unregister the server: the registrar never removes what it was not
+# told to, because a profile can hold servers registered by hand. To take one away, move its name
+# into mcpServersRetired, which removes it from every profile; a name may not be in both.
+
+mcpServersRetired = []
 
 # Drives a browser that is ALREADY running instead of launching its own, so the port is fixed
 # at the one `cometdbg` (dot_zshrc.tmpl) opens: both halves must agree on it. No credentials.

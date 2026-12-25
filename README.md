@@ -264,7 +264,7 @@ Claude Code sessions run unattended, often at night, while the vault's SSH agent
 
 ## Agent access (MCP)
 
-Four MCP servers give Claude Code a browser, a Telegram reader, a Kubernetes cluster, and the iximiuz Labs practice platform. Each hands an agent something with real reach, so what bounds that reach is written down here rather than left implicit. Every registration is one table in `.chezmoidata/mcp-servers.toml`: `.chezmoiscripts/mcp/run_onchange_after_register-mcp-servers.sh.tmpl` registers each server in the profiles it names, leaves a matching registration alone, replaces a stale one (another URL or arguments, or an old stdio entry), and skips a server whose binary is not installed yet.
+Four MCP servers give Claude Code a browser, a Telegram reader, a Kubernetes cluster, and the iximiuz Labs practice platform. Each hands an agent something with real reach, so what bounds that reach is written down here rather than left implicit. Every registration is one table in `.chezmoidata/mcp-servers.toml`: `.chezmoiscripts/mcp/run_onchange_after_register-mcp-servers.sh.tmpl` registers each server in the profiles it names, leaves a matching registration alone, replaces a stale one (another URL or arguments, or an old stdio entry), and skips a server whose binary is not installed yet. Deleting a table does not unregister anything, since a profile may hold servers added by hand: a server is taken away by moving its name into `mcpServersRetired` in the same file, which removes it from every profile.
 
 ### Kubernetes — `radar`
 

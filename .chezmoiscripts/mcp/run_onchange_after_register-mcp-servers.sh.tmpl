@@ -61,6 +61,20 @@ register() {
     added="$added $profile"
   done
 }
+
+# retire NAME — remove a server taken off the list from every profile that still has it.
+retire() {
+  for dir in "$HOME/.claude-personal" "$HOME/.claude-work"; do
+    if CLAUDE_CONFIG_DIR="$dir" claude mcp get "$1" >/dev/null 2>&1; then
+      CLAUDE_CONFIG_DIR="$dir" claude mcp remove "$1" --scope user >/dev/null
+      echo "$1: retired, removed from $(basename "$dir")"
+    fi
+  done
+}
+{{ range (get . "mcpServersRetired" | default list) }}
+{{- if hasKey $.mcpServers . }}{{ fail (printf "mcp-servers.toml: %s is both declared and retired" .) }}{{ end }}
+retire {{ . | quote }}
+{{- end }}
 {{ range $name, $s := .mcpServers }}
 if have {{ $name | quote }}{{ range (get $s "requires" | default list) }} {{ . | replace "~" $.chezmoi.homeDir | quote }}{{ end }}; then
 {{- if hasKey $s "url" }}
