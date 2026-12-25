@@ -284,6 +284,21 @@ jobs:
           fi
           echo "✅ mise: no ubi backend, and the ban is declared"
 
+      - name: claude settings — every profile's settings.json merges into valid JSON
+        run: |
+          export PATH="$HOME/.local/bin:$PATH"
+          # The settings files are modify_ templates: chezmoi feeds in the file as it is and the
+          # template merges the dotfiles-owned keys into it. Render each into an empty
+          # destination, where it must produce the full settings from nothing.
+          dest=$(mktemp -d)
+          printf '[data]\n  profile = "personal"\n' > "$dest.toml"
+          for t in .claude .claude-personal .claude-work; do
+            chezmoi --config "$dest.toml" --source "$PWD" --destination "$dest" cat "$dest/$t/settings.json" \
+              | jq -e '.permissions.defaultMode and .hooks.Stop and .model' >/dev/null \
+              || { echo "❌ $t/settings.json: does not render into the expected settings"; exit 1; }
+          done
+          echo "✅ claude settings: every profile renders from an empty destination"
+
       - name: run scripts — every script template renders into valid sh
         run: |
           export PATH="$HOME/.local/bin:$PATH"
