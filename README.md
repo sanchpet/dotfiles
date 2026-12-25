@@ -22,6 +22,8 @@ git clone https://github.com/sanchpet/dotfiles ~/dotfiles && ~/dotfiles/bootstra
 8. **GitHub SSH keys** — register this machine's key (generated in step 2) on GitHub as both an *authentication* key (push) and a *signing* key (Verified badge), then switch the dotfiles clone's origin from HTTPS to SSH so it's push-ready. Interactive on a TTY: runs `gh auth login` if unauthenticated and refreshes the token scope when needed. Idempotent; on CI / headless it prints the key and skips
 9. **brew bundle** — GUI casks (Homebrew is installed lazily, only if the Brewfile needs it)
 
+Bootstrap is for a new machine. Afterwards `chezmoi update` (or `chezmoi apply`) is enough: steps 4 and 9 also run on apply, from `.chezmoiscripts/00-packages/`, whenever the mise config or the rendered Brewfile changes. Only a new external Oh My Zsh plugin (step 6) still needs a bootstrap re-run.
+
 ## Tools
 
 ### Foundation
@@ -342,6 +344,7 @@ The agent-facing half of iximiuz Labs; `labctl` (mise) is the terminal half. A r
 | `.chezmoidata/claude-plugins-shared.toml` | The owner's two marketplaces and the plugins every Claude profile gets, personal and work alike, merged under each profile's own set; the profile's own entry wins, so `false` there switches a shared plugin off. Repository-level on purpose: both marketplaces are the owner's own, so a fresh machine arrives with its tools rather than silently having none |
 | `.chezmoidata/claude-plugins-personal.toml` | Plugins only the personal Claude profile gets, on top of the shared set, and the env they read. Machine-local config data still overrides it |
 | `.chezmoidata/mcp-servers.toml` | The MCP servers registered with the Claude profiles: transport and address, profiles, binaries they need, and the hint printed on first registration |
+| `.chezmoiscripts/00-packages/` | `mise install` and `brew bundle --no-upgrade` on apply, keyed on the mise config files and the rendered Brewfile, so a declared tool or cask arrives without a bootstrap re-run. The folder sorts first, so tools exist before the scripts that need them: a script that finds its binary missing skips, exits 0, and is recorded as done. Without Homebrew yet (a new machine mid-bootstrap) the bundle skips and bootstrap step 9 runs it |
 | `.chezmoiscripts/{mcp,system,tools}/` | The `run_onchange_after_*` scripts, grouped by what they touch. chezmoi runs scripts under `.chezmoiscripts/` as usual but creates no matching directory in `$HOME`; they run in path order. chezmoi keys a `run_onchange_` script's state on its target path, so moving or renaming one runs it once more on the next apply — every script here is idempotent for that reason |
 | `.chezmoiremove` | Targets whose source was deleted, so `chezmoi apply` removes them on every machine instead of leaving stale copies behind |
 | `private_dot_claude/private_settings.json.tmpl` | `~/.claude/settings.json` (0600) — default profile. Secrets/permissions stay in `settings.local.json` (untracked) |
@@ -381,7 +384,7 @@ The agent-facing half of iximiuz Labs; `labctl` (mise) is the terminal half. A r
 | `dot_local/bin/executable_age-archive` | `~/.local/bin/age-archive` — encrypt a directory to your `age` key with a verify gate (`-s DIR [-o FILE] [-d DEST]… [--rclone REMOTE]… [-R age1…]…`), or restore one (`--restore ARCHIVE TARGET`). The secret key comes from `--identity-cmd` (default `$AGE_IDENTITY_CMD`, e.g. `bw get item <item>`) or stdin; the self-recipient is derived from it, so no `age1…` on the CLI. Plaintext and the secret key never hit disk; distribution is gated behind a passing round-trip decrypt; pass `-R` recipients to widen access (e.g. add a YubiKey key). `--help` for the full interface |
 | `.chezmoi.toml.tmpl` | Generates per-machine chezmoi config at `init` (prompts `profile`); never deployed. Every data key is emitted from one dict, and keys that are set out of band rather than prompted — `claudePlugins`, `claudePluginsPersonalLocal`, `krew` — are read back from the existing config and re-emitted, so a re-init cannot silently drop them. Add a key to that carry list when a new out-of-band block appears; a value identical on every machine belongs in `.chezmoidata/` instead |
 | `bootstrap.sh` | Bare-machine bootstrap (operational, not deployed) |
-| `Brewfile.tmpl` | GUI casks + Mac App Store apps for `brew bundle`; templated to withhold the personal-only casks from a work machine and skip the App Store entries in CI (operational; rendered at bootstrap) |
+| `Brewfile.tmpl` | GUI casks + Mac App Store apps for `brew bundle`; templated to withhold the personal-only casks from a work machine and skip the App Store entries in CI (operational; rendered at bootstrap and by the `brew-bundle` script on apply) |
 | `mise.toml` | Repo-local dev tooling (pre-commit) |
 | `.pre-commit-config.yaml` | Lint hooks (shellcheck + hygiene) |
 | `.chezmoiignore` | Keeps operational files in the repo but out of `$HOME` |
@@ -413,7 +416,7 @@ chezmoi has two locations: the **source** (this repo, `chezmoi source-path`) and
 | Scenario | Command |
 |----------|---------|
 | Changed a dotfile (e.g. `.zshrc`) | edit the source (`dot_zshrc.tmpl`), then `chezmoi apply ~/.zshrc` (alias `cza`) |
-| Pull latest on another machine | `chezmoi update` (= `git pull` + `apply`) (alias `czu`) |
+| Pull latest on another machine | `chezmoi update` (= `git pull` + `apply`, which also installs newly declared mise tools and Brewfile entries) (alias `czu`) |
 | Check source ↔ live drift | `chezmoi diff` (alias `czd`) |
 | A tool wrote to a **non-templated** target (e.g. `mise use -g` → `~/.config/mise/config.toml`) | re-import: `chezmoi add <target>` (see the `miseg` helper) |
 

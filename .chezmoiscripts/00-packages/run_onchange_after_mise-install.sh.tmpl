@@ -1,0 +1,11 @@
+#!/bin/sh
+# Install the mise tools the config declares, so a tool added to the config arrives with
+# `chezmoi apply` instead of waiting for someone to run `mise install`. The digests below make
+# chezmoi re-run this whenever a mise config file changes. The folder sorts first, so the tools
+# exist before the scripts that need them run: a script that finds its binary missing skips,
+# exits 0 and is recorded as done.
+# mise config: {{ range (concat (glob (joinPath .chezmoi.sourceDir "dot_config/mise/*.toml")) (glob (joinPath .chezmoi.sourceDir "dot_config/mise/conf.d/*.toml"))) }}{{ include . | sha256sum }} {{ end }}
+set -eu
+
+command -v mise >/dev/null 2>&1 || { echo "mise: not installed yet (bootstrap installs it) — skipping"; exit 0; }
+mise install
