@@ -1,0 +1,23 @@
+{{- /* Merge the settings rendered from claude-settings.json into a settings.json that Claude   */ -}}
+{{- /* Code also writes (/model, voice, …), instead of replacing the file: replacing it made     */ -}}
+{{- /* every apply stop on edits chezmoi did not make. Called by each profile's modify_ file    */ -}}
+{{- /* with .stdin (the file as it is) and .want (the rendered settings).                        */ -}}
+{{- /*   owned keys  — every top-level key .want sets: the dotfiles value replaces the live one  */ -}}
+{{- /*   seeded keys — set only when absent, so a session's own choice sticks (model)            */ -}}
+{{- /*   other keys  — Claude Code's own, left alone                                             */ -}}
+{{- /* An unchanged result returns the file byte for byte, so Claude Code's key order never     */ -}}
+{{- /* shows up as a pending change.                                                             */ -}}
+{{- $live := dict -}}
+{{- if .stdin -}}{{- $live = fromJson .stdin -}}{{- end -}}
+{{- $before := toJson $live -}}
+{{- $seeded := list "model" -}}
+{{- range $key, $value := fromJson .want -}}
+{{-   if or (not (has $key $seeded)) (not (hasKey $live $key)) -}}
+{{-     $_ := set $live $key $value -}}
+{{-   end -}}
+{{- end -}}
+{{- if and .stdin (eq (toJson $live) $before) -}}
+{{- .stdin -}}
+{{- else -}}
+{{- toPrettyJson $live }}
+{{ end -}}
