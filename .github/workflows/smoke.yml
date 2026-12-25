@@ -289,7 +289,7 @@ jobs:
           export PATH="$HOME/.local/bin:$PATH"
           # The registrar is generated from .chezmoidata/mcp-servers.toml, so a malformed entry
           # would otherwise surface only as a failed `chezmoi apply` on a machine.
-          s=$(chezmoi execute-template < .chezmoiscripts/mcp/run_onchange_after_register-mcp-servers.sh.tmpl)
+          s=$(chezmoi --source "$PWD" execute-template < .chezmoiscripts/mcp/run_onchange_after_register-mcp-servers.sh.tmpl)
           sh -n <<<"$s" || { echo "❌ mcp: rendered registrar is not valid sh"; exit 1; }
           declared=$(grep -cE '^\[mcpServers\.' .chezmoidata/mcp-servers.toml)
           rendered=$(grep -cE '^  register ' <<<"$s")
