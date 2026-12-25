@@ -1,0 +1,16 @@
+#!/bin/sh
+# Install what the Brewfile declares, so a cask, formula or App Store app added to Brewfile.tmpl
+# arrives with `chezmoi apply` instead of a bootstrap re-run. The Brewfile is rendered below for
+# this machine's profile, so chezmoi re-runs this whenever the rendered list changes.
+#
+# --no-upgrade: installing what is missing is this script's job; upgrading is `upgrade`'s.
+# A machine without Homebrew yet skips: bootstrap installs it and runs the bundle itself.
+set -eu
+
+command -v brew >/dev/null 2>&1 || { echo "brew bundle: Homebrew not installed yet (bootstrap installs it) — skipping"; exit 0; }
+
+# A cask whose publisher deleted an old release installs only from a fresh definition.
+brew update --quiet || echo "brew bundle: brew update failed — installing from the definitions already here"
+brew bundle --no-upgrade --file=- <<'BREWFILE'
+{{ includeTemplate "Brewfile.tmpl" . }}
+BREWFILE
