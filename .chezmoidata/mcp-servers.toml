@@ -1,0 +1,56 @@
+# MCP servers registered with the Claude profiles by
+# .chezmoiscripts/mcp/run_onchange_after_register-mcp-servers.sh.tmpl. A registration otherwise
+# lives only as hand-typed state under ~/.claude-* and is lost the moment a profile is rebuilt or
+# the machine is replaced. Adding a server is one table here; the script re-runs on any change.
+#
+#   profiles  "personal", "work", or "machine" (the chezmoi profile of this machine)
+#   url       an HTTP server, or
+#   command + args  a stdio server
+#   requires  commands that must be on PATH, or absolute/~ paths that must be executable;
+#             a missing one skips that server with a message instead of failing the apply
+#   hint      lines printed only when the server was newly registered
+
+# Drives a browser that is ALREADY running instead of launching its own, so the port is fixed
+# at the one `cometdbg` (dot_zshrc.tmpl) opens: both halves must agree on it. No credentials.
+[mcpServers.chrome-devtools]
+profiles = ["personal"]
+command = "npx"
+args = ["-y", "chrome-devtools-mcp@latest", "--browser-url", "http://127.0.0.1:9222"]
+requires = ["npx"]
+hint = ["It drives a browser that is already running: start one with 'cometdbg' before asking an agent to use it."]
+
+# Every profile on every machine: the practice platform is not tied to a contour, and the
+# endpoint is public. OAuth is interactive and per profile, so registration converges here and
+# the login does not; an access token would only add a secret to hold and an expiry to forget.
+[mcpServers.ixlabs]
+profiles = ["personal", "work"]
+url = "https://labs.iximiuz.com/mcp"
+hint = [
+  "Each profile authenticates separately: run '/mcp' in a Claude Code session there and pick Authenticate.",
+  "On the consent screen grant account:read, learning:* and playground:*; author:* is Pro-only.",
+]
+
+# The two daemons (Library/LaunchAgents/dev.sanchpet.mcp-tg{,-agent}.plist) and their Vault
+# credentials are set up by run_onchange_after_start-mcp-tg-daemons.sh. The account logins are
+# interactive, so 2FA never passes through a client.
+[mcpServers.mcp-tg]
+profiles = ["personal"]
+url = "http://127.0.0.1:8787"
+requires = ["mcp-tg"]
+hint = ["Log the owner's account in with 'mcp-tg login'."]
+
+[mcpServers.mcp-tg-agent]
+profiles = ["personal"]
+url = "http://127.0.0.1:8788"
+requires = ["mcp-tg"]
+hint = ["Log the agent's account in with 'mcp-tg-agent-login' (zshrc)."]
+
+# HTTP at a fixed port, because Radar's stdio mode serves only the tool catalog and cannot
+# answer a cluster-backed call; it attaches to a Radar already running (`kubectl radar`).
+# 7 of its 29 tools mutate the cluster and Radar has no read-only mode, so the bound is the deny
+# list in .chezmoitemplates/claude-settings.json (a deny, since bypassPermissions allows the rest).
+[mcpServers.radar]
+profiles = ["machine"]
+url = "http://localhost:9280/mcp"
+requires = ["~/.local/share/mise/shims/kubectl-radar"]
+hint = ["The endpoint answers only while Radar runs: start it with 'kubectl radar' before asking an agent to use it."]
