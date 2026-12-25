@@ -284,6 +284,20 @@ jobs:
           fi
           echo "✅ mise: no ubi backend, and the ban is declared"
 
+      - name: mcp servers — every declared server renders into a valid registration
+        run: |
+          export PATH="$HOME/.local/bin:$PATH"
+          # The registrar is generated from .chezmoidata/mcp-servers.toml, so a malformed entry
+          # would otherwise surface only as a failed `chezmoi apply` on a machine.
+          s=$(chezmoi --source "$PWD" execute-template < .chezmoiscripts/mcp/run_onchange_after_register-mcp-servers.sh.tmpl)
+          sh -n <<<"$s" || { echo "❌ mcp: rendered registrar is not valid sh"; exit 1; }
+          declared=$(grep -cE '^\[mcpServers\.' .chezmoidata/mcp-servers.toml)
+          rendered=$(grep -cE '^  register ' <<<"$s")
+          if [ "$declared" != "$rendered" ]; then
+            echo "❌ mcp: $declared servers declared, $rendered registrations rendered"; exit 1
+          fi
+          echo "✅ mcp: $rendered servers render into registrations"
+
   # The repo's own hooks on every PR: a local hook is only as good as the machine that
   # installed it. mise-action installs pre-commit at the version the repo's mise.toml pins.
   pre-commit:

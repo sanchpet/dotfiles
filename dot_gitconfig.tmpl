@@ -38,7 +38,7 @@
 {{- end }}
 # Every clone and `git init` copies its hooks from here: pre-commit's hook, which runs the repo's
 # .pre-commit-config.yaml and passes where there is none. Filled by
-# run_onchange_after_install-git-template-hooks.sh, since the hook script is machine-specific.
+# .chezmoiscripts/tools/run_onchange_after_install-git-template-hooks.sh, since the hook script is machine-specific.
 [init]
 	templateDir = {{ .chezmoi.homeDir }}/.config/git/template
 [push]

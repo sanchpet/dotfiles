@@ -12,7 +12,7 @@
 
        A login agent, not a system daemon: the session lives in the login keychain, which a
        LaunchDaemon cannot read. The API credentials come from ~/.config/mcp-tg/env, written from
-       Vault by run_onchange_after_register-mcp-tg.sh; the guard makes this a clean no-op until
+       Vault by .chezmoiscripts/mcp/run_onchange_after_start-mcp-tg-daemons.sh; the guard makes this a clean no-op until
        both it and the binary exist, and that script kickstarts the agent once they do. -->
   <key>ProgramArguments</key>
   <array>

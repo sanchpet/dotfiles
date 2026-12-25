@@ -1,0 +1,92 @@
+#!/bin/sh
+# Register the MCP servers declared in .chezmoidata/mcp-servers.toml with the Claude profiles each
+# one names. The calls at the bottom are rendered from that file, which is what makes chezmoi
+# re-run this script whenever a server is added or changed.
+#
+# revision: 1  — bump to force a re-run after editing the logic below.
+#
+# CLAUDE_CONFIG_DIR is set explicitly per profile rather than inherited from whatever shell runs
+# `chezmoi apply`: a --scope user registration lands in whichever profile is active, which is how
+# a server once ended up in the default profile and missing from the personal one.
+#
+# Idempotent: a registration that matches the declaration is left alone, and a stale one (another
+# URL or arguments, or an old stdio entry for a server now on HTTP) is replaced.
+set -eu
+
+command -v claude >/dev/null 2>&1 || { echo "mcp: claude not on PATH — skipping registration"; exit 0; }
+
+MACHINE_PROFILE="{{ dig "profile" "personal" . }}"
+
+# have NAME REQUIREMENT... — every requirement present, or say which is missing.
+have() {
+  name=$1
+  shift
+  for req in "$@"; do
+    case "$req" in
+      /*) [ -x "$req" ] || { echo "$name: $req not installed (mise not applied yet?) — skipping"; return 1; } ;;
+      *) command -v "$req" >/dev/null 2>&1 || { echo "$name: $req not on PATH — skipping"; return 1; } ;;
+    esac
+  done
+}
+
+# register NAME "PROFILES" http URL
+# register NAME "PROFILES" stdio COMMAND [ARG...]
+# Sets $added when at least one profile got a new registration.
+register() {
+  name=$1 profiles=$2 transport=$3 target=$4
+  shift 4
+  if [ "$transport" = http ]; then
+    want_type="  Type: http" want_spec="  URL: $target"
+  else
+    want_type="  Command: $target" want_spec="  Args: $*"
+  fi
+  added=""
+  for profile in $profiles; do
+    [ "$profile" = machine ] && profile=$MACHINE_PROFILE
+    dir="$HOME/.claude-$profile"
+    current=$(CLAUDE_CONFIG_DIR="$dir" claude mcp get "$name" 2>/dev/null || true)
+    if printf '%s\n' "$current" | grep -qxF -- "$want_type" \
+      && printf '%s\n' "$current" | grep -qxF -- "$want_spec"; then
+      echo "$name: already registered in the $profile profile"
+      continue
+    fi
+    if [ -n "$current" ]; then
+      CLAUDE_CONFIG_DIR="$dir" claude mcp remove "$name" --scope user >/dev/null
+    fi
+    if [ "$transport" = http ]; then
+      CLAUDE_CONFIG_DIR="$dir" claude mcp add --scope user --transport http "$name" "$target"
+    else
+      CLAUDE_CONFIG_DIR="$dir" claude mcp add --scope user "$name" -- "$target" "$@"
+    fi
+    added="$added $profile"
+  done
+}
+
+# retire NAME — remove a server taken off the list from every profile that still has it.
+retire() {
+  for dir in "$HOME/.claude-personal" "$HOME/.claude-work"; do
+    if CLAUDE_CONFIG_DIR="$dir" claude mcp get "$1" >/dev/null 2>&1; then
+      CLAUDE_CONFIG_DIR="$dir" claude mcp remove "$1" --scope user >/dev/null
+      echo "$1: retired, removed from $(basename "$dir")"
+    fi
+  done
+}
+{{ range (get . "mcpServersRetired" | default list) }}
+{{- if hasKey $.mcpServers . }}{{ fail (printf "mcp-servers.toml: %s is both declared and retired" .) }}{{ end }}
+retire {{ . | quote }}
+{{- end }}
+{{ range $name, $s := .mcpServers }}
+if have {{ $name | quote }}{{ range (get $s "requires" | default list) }} {{ . | replace "~" $.chezmoi.homeDir | quote }}{{ end }}; then
+{{- if hasKey $s "url" }}
+  register {{ $name | quote }} {{ join " " $s.profiles | quote }} http {{ $s.url | quote }}
+{{- else }}
+  register {{ $name | quote }} {{ join " " $s.profiles | quote }} stdio {{ $s.command | quote }}{{ range (get $s "args" | default list) }} {{ . | quote }}{{ end }}
+{{- end }}
+  if [ -n "$added" ]; then
+    echo {{ printf "%s: registered in:" $name | quote }}"$added"
+{{- range (get $s "hint" | default list) }}
+    echo {{ printf "  %s" . | quote }}
+{{- end }}
+  fi
+fi
+{{ end -}}
