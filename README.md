@@ -356,7 +356,7 @@ The agent-facing half of iximiuz Labs; `labctl` (mise) is the terminal half. A r
 | `dot_zshrc.tmpl` | `~/.zshrc` — Oh My Zsh (plugins only) + Starship prompt + zoxide + mise + aliases (kubectl, modern CLI); secrets pending |
 | `dot_local/bin/` | Executable scripts symlinked to `~/.local/bin/` by chezmoi |
 | `dot_local/bin/executable_cleanup` | `~/.local/bin/cleanup` — disk-reclaim tool (reports by default; `--apply` deletes Tier 1 caches + orphan caches of removed tools, `--deep` adds Go modcache) |
-| `dot_local/bin/executable_updates` | `~/.local/bin/updates` — reports available mise + Homebrew package updates |
+| `dot_local/bin/executable_updates` | `~/.local/bin/updates` — reports available mise + Homebrew package updates, and dotfiles not yet pulled or applied. The package checks are cached by a daily background refresh, which also fetches the chezmoi source; the dotfiles line is read live at report time (`chezmoi status` and the source's refs), so a pull or an apply shows at once |
 | `dot_local/bin/executable_upgrade` | `~/.local/bin/upgrade` — applies all updates: Homebrew, App Store (`mas`), mise + its tools, Claude Code marketplaces and plugins per profile; `upgrade <step>…` for a subset |
 | `dot_local/bin/executable_statusline` | `~/.local/bin/statusline` — prefixes the active account profile (`🏢` work, `🏠` personal), then runs ailine. |
 | `dot_local/bin/executable_git-agent-sign.tmpl` | `~/.local/bin/git-agent-sign` — signing shim: forces this machine's vault agent socket, then execs `ssh-keygen`, so non-login shells sign too |
@@ -417,6 +417,7 @@ chezmoi has two locations: the **source** (this repo, `chezmoi source-path`) and
 |----------|---------|
 | Changed a dotfile (e.g. `.zshrc`) | edit the source (`dot_zshrc.tmpl`), then `chezmoi apply ~/.zshrc` (alias `cza`) |
 | Pull latest on another machine | `chezmoi update` (= `git pull` + `apply`, which also installs newly declared mise tools and Brewfile entries) (alias `czu`) |
+| See whether anything is not pulled or not applied | `updates` (the shell shows it once a day when something is) |
 | Check source ↔ live drift | `chezmoi diff` (alias `czd`) |
 | A tool wrote to a **non-templated** target (e.g. `mise use -g` → `~/.config/mise/config.toml`) | re-import: `chezmoi add <target>` (see the `miseg` helper) |
 

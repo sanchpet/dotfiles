@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# updates — report (never apply) available updates for Homebrew + mise and their packages.
+# updates — report (never apply) available updates for Homebrew + mise and their packages, and
+# dotfiles not yet pulled or applied.
 # Network checks are cached under $XDG_CACHE_HOME/dotfiles-updates; the .zshrc daily hook
 # refreshes them in the background so the prompt never blocks (mise's version endpoint is
 # DPI-throttled abroad and can hang ~20s). This only reports; `upgrade` applies everything.
@@ -8,6 +9,10 @@
 #   updates -r         refresh now (foreground), then report
 #   updates --bg       refresh quietly into the cache (used by the .zshrc daily hook)
 #   updates --quiet    print the cached summary only if updates exist (used by the hook)
+#
+# The dotfiles line is not cached: it is read at report time from local state (the chezmoi
+# source's refs, which the refresh fetches, and `chezmoi status`, ~0.15s), so a pull or an
+# apply shows up at once.
 #
 # Apply with:
 #   brew update && brew upgrade      Homebrew itself + formulae/casks
@@ -25,6 +30,11 @@ count_lines() { grep -c . 2>/dev/null || true; }      # count non-empty lines
 
 # Probe all sources and emit one human line per source that has updates (nothing if all clean).
 _collect() {
+  # Only fetch here; the dotfiles line itself is computed at report time (_dotfiles).
+  local src
+  src="$(chezmoi source-path 2>/dev/null || true)"
+  if [ -n "$src" ]; then git -C "$src" fetch --quiet 2>/dev/null || true; fi
+
   if command -v brew >/dev/null 2>&1; then
     brew update >/dev/null 2>&1 || true               # refreshes Homebrew itself + tap metadata
     local formulae casks n
@@ -72,18 +82,34 @@ _write() {
   date '+%Y-%m-%d %H:%M' >"$stamp"
 }
 
+# Dotfiles not yet pulled (commits on the upstream the last fetch saw) or not yet applied
+# (anything `chezmoi status` lists: changed targets and run scripts still to run).
+_dotfiles() {
+  command -v chezmoi >/dev/null 2>&1 || return 0
+  local src behind pending
+  src="$(chezmoi source-path 2>/dev/null)" || return 0
+  behind="$(git -C "$src" rev-list --count 'HEAD..@{upstream}' 2>/dev/null || echo 0)"
+  [ "$behind" -gt 0 ] && printf 'dotfiles: %s commit(s) not pulled  (chezmoi update)\n' "$behind"
+  pending="$(chezmoi status 2>/dev/null | count_lines)"
+  [ "${pending:-0}" -gt 0 ] && printf 'dotfiles: %s change(s) not applied  (chezmoi apply; chezmoi status lists them)\n' "$pending"
+  return 0
+}
+
 _report() {                                            # $1 = full | quiet
-  local mode="${1:-full}" checked
+  local mode="${1:-full}" checked dots
   checked="$(cat "$stamp" 2>/dev/null || true)"
+  dots="$(_dotfiles)"
   if [ -z "$checked" ]; then
+    [ -n "$dots" ] && printf '📦 dotfiles:\n%s\n' "$(printf '%s\n' "$dots" | sed 's/^/  /')"
     [ "$mode" = quiet ] && return 0
     echo "ℹ️  no check yet — run: updates -r"
     return 0
   fi
-  if [ -s "$summary" ]; then
+  if [ -s "$summary" ] || [ -n "$dots" ]; then
     printf '📦 updates available (checked %s):\n' "$checked"
-    sed 's/^/  /' "$summary"
-    printf '   apply → upgrade  (or one step: upgrade brew|mas|mise|claude)\n'
+    [ -s "$summary" ] && sed 's/^/  /' "$summary"
+    [ -n "$dots" ] && printf '%s\n' "$dots" | sed 's/^/  /'
+    [ -s "$summary" ] && printf '   apply → upgrade  (or one step: upgrade brew|mas|mise|claude)\n'
   else
     [ "$mode" = quiet ] && return 0
     printf '✓ mise + brew up to date (checked %s)\n' "$checked"
@@ -91,7 +117,7 @@ _report() {                                            # $1 = full | quiet
 }
 
 case "${1:-}" in
-  -r | --refresh) echo "checking mise + brew updates…"; _write; _report full ;;
+  -r | --refresh) echo "checking mise + brew + dotfiles updates…"; _write; _report full ;;
   --bg) _write ;;
   --quiet) _report quiet ;;
   '' | --show) _report full ;;
