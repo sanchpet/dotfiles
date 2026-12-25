@@ -1,6 +1,6 @@
 # Claude plugins for the PERSONAL profile (~/.claude-personal) on top of the
 # shared set in claude-plugins-shared.toml, consumed by
-# private_dot_claude-personal/private_settings.json.tmpl.
+# private_dot_claude-personal/modify_private_settings.json.
 #
 # Unlike claudePlugins for the work profile, this set lives in the repository:
 # its marketplaces are the owner's own and carry nothing an employer owns, so

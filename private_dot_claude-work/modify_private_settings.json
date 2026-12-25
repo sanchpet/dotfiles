@@ -1,0 +1,2 @@
+{{- /* chezmoi:modify-template */ -}}
+{{- includeTemplate "claude-settings-merge" (dict "stdin" (dig "stdin" "" .chezmoi) "want" (includeTemplate "claude-settings.json" (dict "chezmoi" .chezmoi "sharedPlugins" (dig "claudePluginsShared" false .) "model" "opus[1m]" "plugins" (dig "claudePlugins" false .)))) -}}
