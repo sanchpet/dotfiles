@@ -1,0 +1,3 @@
+[mgr]
+# Code clones sit in a dot-directory, so a browser that hides those hides the repos.
+show_hidden = true

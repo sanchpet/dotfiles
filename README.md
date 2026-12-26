@@ -58,6 +58,7 @@ Grouped by purpose. The same groups, in the same order, run through `dot_config/
 | ripgrep (`rg`) | Fast recursive search | [github](https://github.com/BurntSushi/ripgrep) |
 | bat | `cat` with syntax highlighting & paging (aliased to `cat`) | [github](https://github.com/sharkdp/bat) |
 | fd | Fast, user-friendly `find` | [github](https://github.com/sharkdp/fd) |
+| yazi | Terminal file manager with file preview; shows hidden files (`dot_config/yazi/yazi.toml`) | [github](https://github.com/sxyazi/yazi) |
 | dust | Intuitive `du` — disk-usage tree (aliased to `du`) | [github](https://github.com/bootandy/dust) |
 | duf | Better `df` — disk free, tabular (aliased to `df`) | [github](https://github.com/muesli/duf) |
 | dua (`dua i`) | Interactive disk-usage explorer — find & delete big dirs. Constrained to `2` rather than `latest`: the repo also tags `dua-core-vX.Y.Z` library releases, which ship no binaries, and `latest` follows whichever tag came last | [github](https://github.com/Byron/dua-cli) |
@@ -353,6 +354,7 @@ The agent-facing half of iximiuz Labs; `labctl` (mise) is the terminal half. A r
 | `.chezmoiscripts/tools/run_onchange_after_install-krew-plugins.sh.tmpl` | Bootstraps krew and installs the kubectl plugins it serves. mise ships the krew *installer*; `kubectl krew` only resolves a binary named `kubectl-krew`, which krew produces by installing itself into `~/.krew`. Public-index plugins are listed in the script (`node-shell`) and install first; the private index is added on the work machine only, and that half skips with a message when the host is unreachable |
 | `.chezmoiscripts/mcp/run_onchange_after_register-mcp-servers.sh.tmpl` | Registers every MCP server declared in `.chezmoidata/mcp-servers.toml` with the Claude profiles it names (`personal`, `work`, or `machine` for this machine's profile); re-runs whenever that file changes. Idempotent, replaces stale registrations, skips a server whose binary is absent — see [Agent access](#agent-access-mcp) |
 | `.chezmoiscripts/mcp/run_onchange_after_start-mcp-tg-daemons.sh` | Writes the Telegram API credentials from Vault into `~/.config/mcp-tg/env` and kickstarts the two mcp-tg daemons — see [Telegram](#telegram--mcp-tg) |
+| `dot_config/yazi/yazi.toml` | yazi config → `~/.config/yazi/yazi.toml` (hidden files shown) |
 | `dot_config/starship.toml` | Starship prompt config → `~/.config/starship.toml` (kubernetes/aws/terraform modules) |
 | `dot_zshrc.tmpl` | `~/.zshrc` — Oh My Zsh (plugins only) + Starship prompt + zoxide + mise + aliases (kubectl, modern CLI); secrets pending |
 | `dot_local/bin/` | Executable scripts symlinked to `~/.local/bin/` by chezmoi |
