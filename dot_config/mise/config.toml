@@ -62,6 +62,7 @@ fzf = "latest"
 ripgrep = "latest"
 bat = "latest"
 fd = "latest"
+yazi = "latest"     # terminal file manager — config in dot_config/yazi/
 dust = "latest"
 duf = "latest"
 # dua — interactive disk explorer (aqua, not cargo → no rust). Constrained to the 2.x series
