@@ -40,7 +40,7 @@
 {{- with merge dict (dig "enabled" dict $local) (dig "enabled" dict $own) (dig "enabled" dict $shared) }}
   "enabledPlugins": {{ . | toJson }},
 {{- end }}
-{{- with merge dict (dig "env" dict $local) (dig "env" dict $own) }}
+{{- with merge dict (dig "env" dict $local) (dig "env" dict $own) (dig "env" dict $shared) }}
   "env": {{ . | toJson }},
 {{- end }}
   "hooks": {
