@@ -5,7 +5,7 @@
 # In the repository because both marketplaces are the owner's own and carry
 # nothing an employer owns. Plugins that only fit one venue stay in that
 # profile's set: humanize and humanize-gate would compete with the work
-# workspace's own voice tooling.
+# workspace's own voice tooling, and yaml-madness must not run in the work profile.
 
 [claudePluginsShared.marketplaces.armamentarium.source]
     source = "github"
@@ -20,3 +20,16 @@
     "techdoc@armamentarium" = true
     "dialectic@armamentarium" = true
     "dotfiles@armamentarium-privatum" = true
+    "upstream@armamentarium" = true
+    "socratic-editor@armamentarium" = true
+    "socratic-tutor@armamentarium" = true
+    "modern-web-guidance@armamentarium" = true
+    "impeccable@armamentarium" = true
+
+# Environment of every session, for switches a shared plugin reads.
+[claudePluginsShared.env]
+    # impeccable ships hooks on every edit and on stop; its commands are used
+    # on demand, so the hooks stay off.
+    IMPECCABLE_HOOK_DISABLED = "1"
+    # Its live mode would otherwise start a second agent with permission checks off.
+    IMPECCABLE_LIVE_COPY_AGENT = "chat"
